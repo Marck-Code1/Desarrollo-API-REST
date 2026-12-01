@@ -3,17 +3,25 @@ const express = require("express");
 const cors = require("cors");
 const morgan = require("morgan");
 const swaggerJsdoc = require("swagger-jsdoc");
-const {
-  getJsAsset,
-  renderApiReference,
-} = require("@scalar/server-side-rendering");
 const createSodaRepository = require("./repositories/soda.repository");
 const createSodaRouter = require("./routes/soda.routes");
 const { notFound, errorHandler } = require("./middleware/errorHandler");
 
+let scalarModule;
+function getScalarModule() {
+  scalarModule ??= import("@scalar/server-side-rendering").catch((err) => {
+    scalarModule = undefined;
+    throw err;
+  });
+  return scalarModule;
+}
+
 let scalarJsAsset;
-function getScalarJsAsset() {
-  scalarJsAsset ??= getJsAsset();
+async function getScalarJsAsset() {
+  if (!scalarJsAsset) {
+    const { getJsAsset } = await getScalarModule();
+    scalarJsAsset = getJsAsset();
+  }
   return scalarJsAsset;
 }
 
@@ -195,31 +203,38 @@ function createApp({
   // Scalar se renderiza en el servidor y se hidrata con un bundle local:
   // no se descarga nada desde CDN ni desde servicios externos.
   let docsPage;
-  const getDocsPage = () => {
-    docsPage ??= renderApiReference({
-      pageTitle: "API de Sodas/Refrescos",
-      cdn: "/docs/scalar.js",
-      config: {
-        content: swaggerSpec,
-        withDefaultFonts: false,
-        // Oculta las funciones de la plataforma Scalar (Ask AI, Deploy, Share,
-        // generar SDK, cliente de API y telemetría) para dejar solo la documentación.
-        showDeveloperTools: "never",
-        hideClientButton: true,
-        agent: { disabled: true },
-        mcp: { disabled: true },
-        telemetry: false,
-      },
-    }).catch((err) => {
-      // Permite reintentar en la siguiente petición si el render falló.
-      docsPage = undefined;
-      throw err;
-    });
+  const getDocsPage = async () => {
+    if (!docsPage) {
+      const { renderApiReference } = await getScalarModule();
+      docsPage = renderApiReference({
+        pageTitle: "API de Sodas/Refrescos",
+        cdn: "/docs/scalar.js",
+        config: {
+          content: swaggerSpec,
+          withDefaultFonts: false,
+          // Oculta las funciones de la plataforma Scalar (Ask AI, Deploy, Share,
+          // generar SDK, cliente de API y telemetría) para dejar solo la documentación.
+          showDeveloperTools: "never",
+          hideClientButton: true,
+          agent: { disabled: true },
+          mcp: { disabled: true },
+          telemetry: false,
+        },
+      }).catch((err) => {
+        // Permite reintentar en la siguiente petición si el render falló.
+        docsPage = undefined;
+        throw err;
+      });
+    }
     return docsPage;
   };
 
-  app.get("/docs/scalar.js", (req, res) => {
-    res.type("application/javascript").send(getScalarJsAsset());
+  app.get("/docs/scalar.js", async (req, res, next) => {
+    try {
+      res.type("application/javascript").send(await getScalarJsAsset());
+    } catch (err) {
+      next(err);
+    }
   });
 
   app.get("/docs", async (req, res, next) => {

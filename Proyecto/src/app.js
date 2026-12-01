@@ -34,9 +34,18 @@ function createApp({
       servers: [{ url: "/", description: "Servidor actual" }],
       tags: [
         { name: "Sodas", description: "Operaciones sobre sodas/refrescos" },
+        { name: "Marcas", description: "Consulta de marcas registradas" },
       ],
       components: {
         schemas: {
+          Marca: {
+            type: "object",
+            properties: {
+              id: { type: "integer", example: 1 },
+              nombre: { type: "string", example: "The Coca-Cola Company" },
+              pais_origen: { type: "string", example: "Estados Unidos" },
+            },
+          },
           Soda: {
             type: "object",
             properties: {
@@ -46,6 +55,19 @@ function createApp({
                 type: "string",
                 enum: ["normal", "de-sabor"],
                 example: "normal",
+              },
+              marca_id: { type: "integer", nullable: true, example: 1 },
+              sabor: { type: "string", example: "Cola" },
+              presentacion_ml: { type: "integer", example: 355 },
+              sin_azucar: { type: "boolean", example: false },
+              descripcion: {
+                type: "string",
+                nullable: true,
+                example: "Refresco de cola clásico original.",
+              },
+              marca: {
+                $ref: "#/components/schemas/Marca",
+                nullable: true,
               },
             },
           },
@@ -58,12 +80,22 @@ function createApp({
                 type: "string",
                 minLength: 1,
                 maxLength: 100,
-                example: "Coca Cola",
+                example: "Jarritos Mandarina",
               },
               tipo: {
                 type: "string",
                 enum: ["normal", "de-sabor"],
-                example: "normal",
+                example: "de-sabor",
+              },
+              marca_id: { type: "integer", nullable: true, example: 4 },
+              sabor: { type: "string", maxLength: 80, example: "Mandarina" },
+              presentacion_ml: { type: "integer", example: 370 },
+              sin_azucar: { type: "boolean", example: false },
+              descripcion: {
+                type: "string",
+                nullable: true,
+                maxLength: 500,
+                example: "Soda mexicana sabor mandarina.",
               },
             },
           },
@@ -82,6 +114,15 @@ function createApp({
                 type: "string",
                 enum: ["normal", "de-sabor"],
                 example: "de-sabor",
+              },
+              marca_id: { type: "integer", nullable: true, example: 2 },
+              sabor: { type: "string", maxLength: 80, example: "Cola" },
+              presentacion_ml: { type: "integer", example: 355 },
+              sin_azucar: { type: "boolean", example: true },
+              descripcion: {
+                type: "string",
+                nullable: true,
+                maxLength: 500,
               },
             },
           },
@@ -179,6 +220,31 @@ function createApp({
    *           type: string
    *           enum: [normal, de-sabor]
    *         description: Filtra las sodas por tipo.
+   *       - in: query
+   *         name: sin_azucar
+   *         required: false
+   *         schema:
+   *           type: boolean
+   *         description: Filtra sodas con o sin azúcar.
+   *       - in: query
+   *         name: sabor
+   *         required: false
+   *         schema:
+   *           type: string
+   *         description: Filtra por coincidencia parcial en el sabor.
+   *       - in: query
+   *         name: buscar
+   *         required: false
+   *         schema:
+   *           type: string
+   *         description: Busca texto en nombre, sabor o descripción.
+   *       - in: query
+   *         name: marca_id
+   *         required: false
+   *         schema:
+   *           type: integer
+   *           minimum: 1
+   *         description: Filtra por identificador de marca.
    *     responses:
    *       200:
    *         description: Lista de sodas.
@@ -333,6 +399,26 @@ function createApp({
    *             schema:
    *               $ref: '#/components/schemas/Error'
    */
+
+  /**
+   * @openapi
+   * /marcas:
+   *   get:
+   *     tags: [Marcas]
+   *     summary: Lista todas las marcas de sodas
+   *     responses:
+   *       200:
+   *         description: Lista de marcas.
+   *         content:
+   *           application/json:
+   *             schema:
+   *               type: array
+   *               items:
+   *                 $ref: '#/components/schemas/Marca'
+   */
+  app.get("/marcas", async (req, res) => {
+    res.json(await repository.findAllMarcas());
+  });
 
   app.use("/sodas", createSodaRouter(repository));
 

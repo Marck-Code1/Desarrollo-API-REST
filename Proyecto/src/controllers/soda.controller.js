@@ -6,23 +6,23 @@ function sodaNotFound() {
 
 function createSodaController(repository) {
   return {
-    list(req, res) {
-      res.json(repository.findAll(req.validated.query.tipo));
+    async list(req, res) {
+      res.json(await repository.findAll(req.validated.query));
     },
 
-    getById(req, res) {
-      const soda = repository.findById(req.validated.params.id);
+    async getById(req, res) {
+      const soda = await repository.findById(req.validated.params.id);
       if (!soda) throw sodaNotFound();
       res.json(soda);
     },
 
-    create(req, res) {
-      const soda = repository.create(req.validated.body);
+    async create(req, res) {
+      const soda = await repository.create(req.validated.body);
       res.location(`/sodas/${soda.id}`).status(201).json(soda);
     },
 
-    update(req, res) {
-      const soda = repository.update(
+    async update(req, res) {
+      const soda = await repository.update(
         req.validated.params.id,
         req.validated.body,
       );
@@ -30,9 +30,15 @@ function createSodaController(repository) {
       res.json(soda);
     },
 
-    delete(req, res) {
-      if (!repository.delete(req.validated.params.id)) throw sodaNotFound();
+    async delete(req, res) {
+      if (!(await repository.delete(req.validated.params.id))) {
+        throw sodaNotFound();
+      }
       res.status(204).end();
+    },
+
+    async listMarcas(req, res) {
+      res.json(await repository.findAllMarcas());
     },
   };
 }

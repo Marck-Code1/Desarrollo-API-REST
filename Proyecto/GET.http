@@ -3,43 +3,58 @@
 ### Información de la API
 GET {{baseUrl}}/
 
+### Todas las marcas
+GET {{baseUrl}}/marcas
+
 ### Todas las sodas
 GET {{baseUrl}}/sodas
 
 ### Filtrar por tipo (también acepta Normal o De-Sabor)
 GET {{baseUrl}}/sodas?tipo=de-sabor
 
+### Filtrar por sin_azucar, sabor, marca_id y buscar
+GET {{baseUrl}}/sodas?sin_azucar=true
+###
+GET {{baseUrl}}/sodas?sabor=mandarina
+###
+GET {{baseUrl}}/sodas?marca_id=4
+###
+GET {{baseUrl}}/sodas?buscar=japonesa
+
 ### Buscar por id
 GET {{baseUrl}}/sodas/1
 
-### Crear una soda (en una instancia recién iniciada devuelve id 7)
+### Crear una soda (en una instancia recién iniciada devuelve id 45)
 POST {{baseUrl}}/sodas
 Content-Type: application/json
 
 {
-  "nombre": "Sprite",
-  "tipo": "de-sabor"
+  "nombre": "Refresco Artesanal",
+  "tipo": "de-sabor",
+  "sabor": "Maracuyá",
+  "presentacion_ml": 355
 }
 
 ### Reemplazar todos los campos
-PUT {{baseUrl}}/sodas/7
+PUT {{baseUrl}}/sodas/45
 Content-Type: application/json
 
 {
-  "nombre": "Sprite Zero",
-  "tipo": "de-sabor"
+  "nombre": "Refresco Artesanal Zero",
+  "tipo": "de-sabor",
+  "sin_azucar": true
 }
 
 ### Modificar solo un campo
-PATCH {{baseUrl}}/sodas/7
+PATCH {{baseUrl}}/sodas/45
 Content-Type: application/json
 
 {
-  "nombre": "Sprite Limón"
+  "nombre": "Refresco Artesanal Limón"
 }
 
 ### Eliminar
-DELETE {{baseUrl}}/sodas/7
+DELETE {{baseUrl}}/sodas/45
 
 ### Error 400: nombre vacío y tipo inválido
 POST {{baseUrl}}/sodas

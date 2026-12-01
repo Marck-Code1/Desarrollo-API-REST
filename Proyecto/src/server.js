@@ -2,26 +2,10 @@ const http = require("node:http");
 const https = require("node:https");
 const fs = require("node:fs");
 const path = require("node:path");
-const createApp = require("./app");
-const loadEnv = require("./config/env");
-const createSupabaseClient = require("./config/supabase");
-const createSodaRepository = require("./repositories/soda.repository");
-const createSupabaseSodaRepository = require("./repositories/soda.supabase.repository");
+const createConfiguredApp = require("./bootstrap");
 
 try {
-  const config = loadEnv();
-  const supabaseKey = config.SUPABASE_SECRET_KEY ?? config.SUPABASE_KEY;
-  const useSupabase = Boolean(config.SUPABASE_URL && supabaseKey);
-  const repository = useSupabase
-    ? createSupabaseSodaRepository(
-        createSupabaseClient({
-          url: config.SUPABASE_URL,
-          key: supabaseKey,
-        }),
-      )
-    : createSodaRepository();
-
-  const app = createApp({ repository });
+  const { app, config, useSupabase } = createConfiguredApp();
   const useHttps = Boolean(config.TLS_KEY_PATH);
   const root = path.resolve(__dirname, "..");
   const server = useHttps

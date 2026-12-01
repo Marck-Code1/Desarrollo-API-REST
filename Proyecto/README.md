@@ -85,3 +85,15 @@ Para registrar o actualizar una soda, se debe enviar un cuerpo JSON con `nombre`
 ## HTTPS
 
 Actualmente, el proyecto utiliza **HTTP por defecto**. Si se desea habilitar HTTPS de manera local, define `TLS_KEY_PATH` y `TLS_CERT_PATH` en `.env`.
+
+## Despliegue en Vercel
+
+El proyecto incluye [`vercel.json`](./vercel.json) y el punto de entrada serverless [`api/index.js`](./api/index.js).
+
+1. Importa el repositorio en Vercel y configura **Root Directory** como `Proyecto`.
+2. En **Project Settings → Environment Variables**, agrega:
+   - `SUPABASE_URL`
+   - `SUPABASE_SECRET_KEY`
+3. Despliega. Vercel gestionará HTTPS automáticamente (no definas `TLS_KEY_PATH` ni `TLS_CERT_PATH` en Vercel).
+
+> Si no configuras Supabase en Vercel, la API funcionará con datos en memoria, los cuales se reinician entre invocaciones serverless.

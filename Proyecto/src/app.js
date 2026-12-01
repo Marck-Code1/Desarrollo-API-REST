@@ -44,6 +44,11 @@ function createApp({
               id: { type: "integer", example: 1 },
               nombre: { type: "string", example: "The Coca-Cola Company" },
               pais_origen: { type: "string", example: "Estados Unidos" },
+              created_at: {
+                type: "string",
+                format: "date-time",
+                nullable: true,
+              },
             },
           },
           Soda: {
@@ -64,6 +69,16 @@ function createApp({
                 type: "string",
                 nullable: true,
                 example: "Refresco de cola clásico original.",
+              },
+              created_at: {
+                type: "string",
+                format: "date-time",
+                nullable: true,
+              },
+              updated_at: {
+                type: "string",
+                format: "date-time",
+                nullable: true,
               },
               marca: {
                 $ref: "#/components/schemas/Marca",
@@ -87,9 +102,24 @@ function createApp({
                 enum: ["normal", "de-sabor"],
                 example: "de-sabor",
               },
-              marca_id: { type: "integer", nullable: true, example: 4 },
-              sabor: { type: "string", maxLength: 80, example: "Mandarina" },
-              presentacion_ml: { type: "integer", example: 370 },
+              marca_id: {
+                type: "integer",
+                minimum: 1,
+                nullable: true,
+                example: 4,
+              },
+              sabor: {
+                type: "string",
+                minLength: 1,
+                maxLength: 80,
+                example: "Mandarina",
+              },
+              presentacion_ml: {
+                type: "integer",
+                minimum: 1,
+                maximum: 10000,
+                example: 370,
+              },
               sin_azucar: { type: "boolean", example: false },
               descripcion: {
                 type: "string",
@@ -115,9 +145,24 @@ function createApp({
                 enum: ["normal", "de-sabor"],
                 example: "de-sabor",
               },
-              marca_id: { type: "integer", nullable: true, example: 2 },
-              sabor: { type: "string", maxLength: 80, example: "Cola" },
-              presentacion_ml: { type: "integer", example: 355 },
+              marca_id: {
+                type: "integer",
+                minimum: 1,
+                nullable: true,
+                example: 2,
+              },
+              sabor: {
+                type: "string",
+                minLength: 1,
+                maxLength: 80,
+                example: "Cola",
+              },
+              presentacion_ml: {
+                type: "integer",
+                minimum: 1,
+                maximum: 10000,
+                example: 355,
+              },
               sin_azucar: { type: "boolean", example: true },
               descripcion: {
                 type: "string",
@@ -283,6 +328,12 @@ function createApp({
    *               $ref: '#/components/schemas/Soda'
    *       400:
    *         description: Cuerpo inválido.
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/Error'
+   *       409:
+   *         description: Soda duplicada (nombre y presentación).
    *         content:
    *           application/json:
    *             schema:

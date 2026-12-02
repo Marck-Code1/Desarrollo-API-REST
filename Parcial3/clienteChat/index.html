@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WebSocket Cliente</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 480px;
+        margin: 40px auto;
+        padding: 0 16px;
+      }
+      textarea {
+        width: 100%;
+        min-height: 100px;
+        padding: 8px;
+        box-sizing: border-box;
+        margin-bottom: 8px;
+        font-family: inherit;
+      }
+      button {
+        padding: 8px 16px;
+        cursor: pointer;
+      }
+      #status {
+        font-size: 0.9rem;
+        color: #555;
+        margin-bottom: 12px;
+      }
+      #messages {
+        margin-top: 16px;
+        padding: 0;
+        list-style: none;
+        font-size: 0.95rem;
+      }
+      #messages li {
+        padding: 6px 8px;
+        border-bottom: 1px solid #eee;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="status">Conectando...</div>
+
+    <textarea id="messageInput" placeholder="Escribe tu mensaje..."></textarea>
+    <button id="sendBtn" disabled>Enviar</button>
+
+    <ul id="messages"></ul>
+
+    <script>
+      const socket = new WebSocket("ws://192.168.168.236:8080");
+
+      const statusEl = document.getElementById("status");
+      const messageInput = document.getElementById("messageInput");
+      const sendBtn = document.getElementById("sendBtn");
+      const messagesEl = document.getElementById("messages");
+
+      function addMessage(text) {
+        const li = document.createElement("li");
+        li.textContent = text;
+        messagesEl.appendChild(li);
+      }
+
+      socket.addEventListener("open", () => {
+        statusEl.textContent = "Conectado";
+        sendBtn.disabled = false;
+      });
+
+      socket.addEventListener("message", (event) => {
+        console.log("Message from server ", event.data);
+        addMessage(`Servidor: ${event.data}`);
+      });
+
+      socket.addEventListener("close", () => {
+        statusEl.textContent = "Desconectado";
+        sendBtn.disabled = true;
+      });
+
+      socket.addEventListener("error", () => {
+        statusEl.textContent = "Error de conexión";
+      });
+
+      sendBtn.addEventListener("click", () => {
+        const message = messageInput.value.trim();
+        if (!message || socket.readyState !== WebSocket.OPEN) return;
+
+        socket.send(message);
+        addMessage(`Tú: ${message}`);
+        messageInput.value = "";
+        messageInput.focus();
+      });
+    </script>
+  </body>
+</html>

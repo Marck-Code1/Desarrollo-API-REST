@@ -196,7 +196,10 @@ function createApp({
     },
     // Rutas absolutas para que Swagger encuentre los archivos sin importar
     // desde qué directorio se ejecute el servidor.
-    apis: [path.join(__dirname, "routes/*.js"), path.join(__dirname, "app.js")],
+    apis: [
+      path.join(__dirname, "routes", "soda.routes.js"),
+      path.join(__dirname, "app.js"),
+    ],
   };
   const swaggerSpec = swaggerJsdoc(swaggerOptions);
 
@@ -208,7 +211,9 @@ function createApp({
       const { renderApiReference } = await getScalarModule();
       docsPage = renderApiReference({
         pageTitle: "API de Sodas/Refrescos",
-        cdn: "/docs/scalar.js",
+        cdn: process.env.VERCEL
+          ? "https://cdn.jsdelivr.net/npm/@scalar/api-reference"
+          : "/docs/scalar.js",
         config: {
           content: swaggerSpec,
           withDefaultFonts: false,
@@ -235,6 +240,10 @@ function createApp({
     } catch (err) {
       next(err);
     }
+  });
+
+  app.get("/openapi.json", (req, res) => {
+    res.json(swaggerSpec);
   });
 
   app.get("/docs", async (req, res, next) => {

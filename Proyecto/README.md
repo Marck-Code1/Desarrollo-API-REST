@@ -41,6 +41,7 @@ SUPABASE_SECRET_KEY=sb_secret_...
 | --- | --- | --- |
 | GET | `/` | Información de la API |
 | GET | `/docs` | Documentación OpenAPI / Scalar |
+| GET | `/openapi.json` | Especificación OpenAPI en formato JSON |
 | GET | `/test` | Comprobar el funcionamiento |
 | GET | `/marcas` | Obtener todas las marcas |
 | GET | `/sodas` | Obtener todas las sodas |
